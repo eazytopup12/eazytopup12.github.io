@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Top Up App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f9;
+            color: #333;
+            padding-bottom: 70px;
+        }
+
+        /* Top Header */
+        .header {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        /* App Screens */
+        .screen {
+            display: none;
+            padding: 15px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Banner & Sections */
+        .section-title {
+            font-size: 18px;
+            color: #1e3c72;
+            margin: 20px 0 10px 0;
+            font-weight: bold;
+            border-left: 4px solid #2a5298;
+            padding-left: 8px;
+        }
+
+        /* Input Box */
+        .input-group {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin-bottom: 15px;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+            outline: none;
+            margin-top: 8px;
+        }
+
+        .input-group input:focus {
+            border-color: #2a5298;
+        }
+
+        /* Grid Cards for Diamonds */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+            position: relative;
+        }
+
+        .card:hover {
+            border-color: #2a5298;
+            background-color: #f7f9fc;
+        }
+
+        .card.selected {
+            border-color: #2a5298;
+            background-color: #eaf0f9;
+        }
+
+        .card .title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .card .price {
+            font-size: 15px;
+            color: #27ae60;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        /* Buttons */
+        .btn-submit {
+            background: #2a5298;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 15px;
+            box-shadow: 0 4px 6px rgba(42, 82, 152, 0.2);
+        }
+
+        .btn-submit:hover {
+            background: #1e3c72;
+        }
+
+        /* Account Page & V-Badge */
+        .profile-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .avatar-container {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 10px auto;
+        }
+
+        .avatar {
+            width: 100%;
+            height: 100%;
+            background: #ddd;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+        }
+
+        .v-badge {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: #ffcc00;
+            color: black;
+            font-weight: bold;
+            font-size: 12px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .verify-text {
+            color: #27ae60;
+            font-weight: bold;
+            margin-top: 5px;
+            font-size: 15px;
+        }
+
+        /* Fixed Bottom Navigation Bar */
+        .nav-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+
+        .nav-item {
+            text-align: center;
+            font-size: 12px;
+            color: #7f8c8d;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .nav-item.active {
+            color: #2a5298;
+            font-weight: bold;
+        }
+
+        .nav-item .icon {
+            font-size: 20px;
+            margin-bottom: 2px;
+        }
+
+        /* Number Copy Toast */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: none;
+            z-index: 1000;
+        }
+
+        /* Payment Number Box */
+        .number-box {
+            background: #f8f9fa;
+            border: 1px dashed #2a5298;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 8px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Header -->
+    <div class="header" id="app-title">ডায়মন্ড টপ-আপ শপ</div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">নাম্বার কপি হয়েছে</div>
+
+    <!-- SCREEN 1: HOME (TOP-UP) -->
+    <div id="screen-home" class="screen active">
+        <div class="input-group">
+            <label style="font-weight: bold; color: #2c3e50;">Player UID লিখুন:</label>
+            <input type="number" id="player-uid" placeholder="Enter Player UID">
+        </div>
+
+        <div class="section-title">Regular Diamond Top-up</div>
+        <div class="grid-container">
+            <div class="card" onclick="selectPackage(this, '25 Diamond', 21)"><div class="title">25 Diamond</div><div class="price">21 Tk</div></div>
+            <div class="card" onclick="selectPackage(this, '50 Diamond', 36)"><div class="title">50 Diamond</div><div class="price">36 Tk</div></div>
+            <div class="card" onclick="selectPackage(this, '100 Diamond', 67)"><div class="title">100 Diamond</div><div class="price">67 Tk</div></div>
+            <div class="card" onclick="selectPackage(this, '115 Diamond', 75)"><div class="title">115 Diamond</div><div class="price">75 Tk</div></div>
+            <div class="card" onclick="selectPackage(this, '230 Diamond', 153)"><div class="title">230 Diamond</div><div class="price">153 Tk</div></div>
+            <div class="card" onclick="selectPackage(this, '310 Diamond', 234)"><div class="title">310 Diamond</div><div class="price">234 Tk</div></div>
+            <div class="card" onclick="selectPackage(this, '520 Diamond', 310)"><div class="title">520 Diamond</div><div class="price">310 Tk</div></div>
+            <div class="card" onclick="selectPackage(this, '1060 Diamond', 530)"><div class="title">1060 Diamond</div><div class="price">530 Tk</div></div>
+            <div class="card" onclick="selectPackage(this, '2180 Diamond', 1120)"><div class="title">2180 Diamond</div><div class="price">1120 Tk</div></div>
+            <div class="card" onclick="selectPackage(this, '4860 Diamond', 1700)"><div class="title">4860 Diamond</div><div class="price">1700 Tk</div></div>
+        </div>
+
+        <div class="section-title">Weekly & Monthly Membership</div>
+        <div class="grid-container">
+            <div class="card" onclick="selectPackage(this, '1x Weekly', 149)"><div class="title">1x Weekly</div><div class="price">149 Tk</div></div>
+            <div class="card" onclick="selectPackage(this, '2x Weekly', 290)"><div class="title">2x Weekly</div><div class="price">290 Tk</div></div>
+            <div class="card" onclick="selectPackage(this, '3x Weekly', 430)"><div class="title">3x Weekly</div><div class="price">430 Tk</div></div>
+            <div class="card" onclick="selectPackage(this, '5x Weekly', 525)"><div class="title">5x Weekly</div><div class="price">525 Tk</div></div>
+            <div class="card" onclick="selectPackage(this, '1x Monthly', 670)"><div class="title">1x Monthly</div><div class="price">670 Tk</div></div>
+            <div class="card" onclick="selectPackage(this, '2x Monthly', 1130)"><div class="title">2x Monthly</div><div class="price">1130 Tk</div></div>
+            <div class="card" onclick="selectPackage(this, '3x Monthly', 1880)"><div class="title">3x Monthly</div><div class="price">1880 Tk</div></div>
+        </div>
+
+        <div class="section-title">Special Pass</div>
+        <div class="grid-container">
+            <div class="card" onclick="selectPackage(this, 'Level Up Pass Full', 256)"><div class="title">Level Up Pass Full</div><div class="price">256 Tk</div></div>
+        </div>
+
+        <button class="btn-submit" onclick="placeOrder()">অর্ডার করুন</button>
+    </div>
+
+    <!-- SCREEN 2: ADD MONEY -->
+    <div id="screen-addmoney" class="screen">
+        <div class="section-title">টাকা এড করুন</div>
+        
+        <div class="input-group">
+            <label style="font-weight: bold; color: #2c3e50;">পেমেন্ট মেথড সিলেক্ট করুন:</label>
+            <select id="payment-method" onchange="updatePaymentNumber()">
+                <option value="bkash">বিকাশ (Personal)</option>
+                <option value="nagad">নগদ (Personal)</option>
+            </select>
+            
+            <div class="number-box" onclick="copyNumber()">
+                <span id="payment-num">017XXXXXXXX (বিকাশ)</span>
+                <span style="color: #2a5298; font-size: 13px; font-weight: bold;">কপি করুন</span>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>কত টাকা পাঠিয়েছেন লিখুন:</label>
+            <input type="number" id="amount-sent" placeholder="টাকার পরিমাণ">
+        </div>
+
+        <div class="input-group">
+            <label>Transaction ID (TrxID) লিখুন:</label>
+            <input type="text" id="trx-id" placeholder="Enter TrxID">
+        </div>
+
+        <button class="btn-submit" onclick="submitAddMoney()">সাবমিট করুন</button>
+    </div>
+
+    <!-- SCREEN 3: MY ORDERS -->
+    <div id="screen-orders" class="screen">
+        <div class="section-title">আমার অর্ডারসমূহ</div>
+        <div id="order-list" style="text-align: center; color: #7f8c8d; margin-top: 30px;">
+            এখনো কোনো অর্ডার করা হয়নি।
+        </div>
+    </div>
+
+    <!-- SCREEN 4: ACCOUNT -->
+    <div id="screen-account" class="screen">
+        <div class="profile-card">
+            <div class="avatar-container">
+                <div class="avatar">👤</div>
+                <div class="v-badge">V</div>
+            </div>
+            <h2>User Account</h2>
+            <p class="verify-text">আপনার একাউন্টে ভেরিফাই ✓</p>
+            <div style="margin-top: 20px; text-align: left; background: #f8f9fa; padding: 12px; border-radius: 8px;">
+                <p style="margin-bottom: 8px;"><strong>ইউজার আইডি:</strong> #987254</p>
+                <p><strong>কারেন্ট ব্যালেন্স:</strong> 0.00 Tk</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fixed Bottom Navigation Bar -->
+    <div class="nav-bar">
+        <div class="nav-item active" onclick="switchScreen('home', 'ডায়মন্ড টপ-আপ শপ', this)">
+            <div class="icon">🏠</div>
+            <div>হোম</div>
+        </div>
+        <div class="nav-item" onclick="switchScreen('addmoney', 'টাকা এড করুন', this)">
+            <div class="icon">💵</div>
+            <div>এড মানি</div>
+        </div>
+        <div class="nav-item" onclick="switchScreen('orders', 'আমার অর্ডার', this)">
+            <div class="icon">📋</div>
+            <div>মাই অর্ডার</div>
+        </div>
+        <div class="nav-item" onclick="switchScreen('account', 'প্রোফাইল অ্যাকাউন্ট', this)">
+            <div class="icon">👤</div>
+            <div>অ্যাকাউন্ট</div>
+        </div>
+    </div>
+
+    <script>
+        let selectedItem = null;
+        let selectedPrice = 0;
+
+        // Screen Switching Function
+        function switchScreen(screenId, title, element) {
+            // Hide all screens
+            document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+            // Show selected screen
+            document.getElementById('screen-' + screenId).classList.add('active');
+            // Change title
+            document.getElementById('app-title').innerText = title;
+            // Update active nav item
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        // Package Selection
+        function selectPackage(cardElement, itemName, price) {
+            document.querySelectorAll('.card').forEach(card => card.classList.remove('selected'));
+            cardElement.classList.add('selected');
+            selectedItem = itemName;
+            selectedPrice = price;
+        }
+
+        // Toast Notification System
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.innerText = message;
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 2000);
+        }
+
+        // Copy Function
+        function copyNumber() {
+            const numText = document.getElementById('payment-num').innerText.split(' ')[0];
+            navigator.clipboard.writeText(numText);
+            showToast("নাম্বার কপি হয়েছে");
+        }
+
+        // Payment Number Change based on dropdown
+        function updatePaymentNumber() {
+            const method = document.getElementById('payment-method').value;
+            const numBox = document.getElementById('payment-num');
+            if (method === 'bkash') {
+                numBox.innerText = "017XXXXXXXX (বিকাশ)"; // এখানে আপনার বিকাশ নাম্বার বসাতে পারেন
+            } else {
+                numBox.innerText = "019XXXXXXXX (নগদ)"; // এখানে আপনার নগদ নাম্বার বসাতে পারেন
+            }
+        }
+
+        // Place Order Logic
+        function placeOrder() {
+            const uid = document.getElementById('player-uid').value;
+            if (!uid) {
+                alert('দয়া করে Player UID লিখুন!');
+                return;
+            }
+            if (!selectedItem) {
+                alert('দয়া করে একটি প্যাকেজ সিলেক্ট করুন!');
+                return;
+            }
+            
+            alert(`আপনার অর্ডার সফল হয়েছে!\nUID: ${uid}\nপ্যাকেজ: ${selectedItem}\nমূল্য: ${selectedPrice} Tk`);
+            
+            // Add to My Orders screen
+            const orderList = document.getElementById('order-list');
+            if (orderList.innerText.includes("কোনো অর্ডার করা হয়নি")) {
+                orderList.innerHTML = "";
+            }
+            
+            const newOrder = document.createElement('div');
+            newOrder.style.cssText = "background: white; padding: 12px; margin-bottom: 10px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); text-align: left; border-left: 4px solid #2a5298;";
+            newOrder.innerHTML = `<strong>আইটেম:</strong> ${selectedItem} <br> <strong>UID:</strong> ${uid} <br> <strong>স্ট্যাটাস:</strong> <span style="color: orange; font-weight: bold;">Pending</span>`;
+            orderList.appendChild(newOrder);
+        }
+
+        // Submit Add Money
+        function submitAddMoney() {
+            const amount = document.getElementById('amount-sent').value;
+            const trx = document.getElementById('trx-id').value;
+            if (!amount || !trx) {
+                alert('সবগুলো ঘর সঠিকভাবে পূরণ করুন!');
+                return;
+            }
+            alert('আপনার এড মানি রিকোয়েস্ট জমা হয়েছে! ভেরিফাই হতে কিছুক্ষণ সময় লাগবে।');
+            document.getElementById('amount-sent').value = "";
+            document.getElementById('trx-id').value = "";
+        }
+    </script>
+</body>
+</html>
